@@ -3,16 +3,22 @@
   const WHATSAPP = '5354638470'; // el mismo de encargar.js
   const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
-  // Una tarjeta del catálogo (en Piezas y en la sección de disponibles de la portada)
+  const precioDe = item => item.price ? `${item.price} USD` : '';
+  // Las disponibles ya están hechas: van directas al WhatsApp de Rocío, con su foto
+  function whatsappDe(item) {
+    const precio = precioDe(item);
+    const mensaje = `Hola Arca, me interesa la pieza disponible «${item.name}»${item.ref ? ` (ref. ${item.ref}${precio ? ', ' + precio : ''})` : ''}. ¿Sigue disponible?\nFoto: ${new URL(item.image, location.href).href}`;
+    return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensaje)}`;
+  }
+
+  // Una tarjeta del catálogo (en Piezas)
   function tarjeta(item, clase = '') {
     const source = item.source === 'studio' ? 'studio' : (item.source === 'original' ? 'original' : 'cutout');
     const disponible = item.category === 'disponible';
-    const precio = item.price ? `${item.price} USD` : '';
+    const precio = precioDe(item);
     let enlace;
     if (disponible) {
-      // Las disponibles ya están hechas: van directas al WhatsApp de Rocío, con su foto
-      const mensaje = `Hola Arca, me interesa la pieza disponible «${item.name}»${item.ref ? ` (ref. ${item.ref}${precio ? ', ' + precio : ''})` : ''}. ¿Sigue disponible?\nFoto: ${new URL(item.image, location.href).href}`;
-      enlace = `<a href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensaje)}" target="_blank" rel="noopener">La quiero ↗︎</a>`;
+      enlace = `<a href="${whatsappDe(item)}" target="_blank" rel="noopener">La quiero ↗︎</a>`;
     } else {
       // A la calculadora le llega la pieza exacta: nombre, referencia, tipo y foto
       const href = `encargar.html?pieza=${encodeURIComponent(item.name)}${item.ref ? '&ref=' + encodeURIComponent(item.ref) : ''}&tipo=${encodeURIComponent(item.category)}&foto=${encodeURIComponent(item.image)}#encargo`;
@@ -26,9 +32,23 @@
       </article>`;
   }
 
-  // Portada: las piezas disponibles
+  // Portada: las piezas disponibles, grandes y con la foto de fondo bonito, en un carrusel
   const portada = document.getElementById('disponibles-portada');
-  if (portada) portada.innerHTML = catalog.filter(item => item.category === 'disponible').map(item => tarjeta(item)).join('');
+  if (portada) {
+    portada.innerHTML = catalog.filter(item => item.category === 'disponible').map(item => {
+      const foto = item.portada
+        ? `<img src="${item.portada}.webp" srcset="${item.portada}-700.webp 700w, ${item.portada}.webp 1100w" sizes="(max-width: 860px) 80vw, 33vw" loading="lazy" decoding="async"`
+        : `<img src="${escapeHtml(item.image)}" loading="lazy" decoding="async"`;
+      return `<article class="product-card"><a href="${whatsappDe(item)}" target="_blank" rel="noopener" aria-label="Quiero la pieza ${escapeHtml(item.name)}">
+          <div class="product-photo">${foto} alt="${escapeHtml(item.name)}, pieza de cerámica de Arca lista para llevar"><span class="product-tag">Disponible${item.price ? ' · ' + item.price + ' USD' : ''}</span></div>
+          <div class="product-info"><div><h3>${escapeHtml(item.name)}</h3><p>Lista para llevar${item.ref ? ' · Ref. ' + escapeHtml(item.ref) : ''}</p></div><span>La quiero ↗︎</span></div>
+        </a></article>`;
+    }).join('');
+    // Flechas (solo ordenador): pasan de tres en tres
+    document.querySelectorAll('[data-carrusel]').forEach(boton => boton.addEventListener('click', () => {
+      portada.scrollBy({ left: Number(boton.dataset.carrusel) * portada.clientWidth, behavior: 'smooth' });
+    }));
+  }
 
   const grid = document.getElementById('reference-grid');
   const countLabel = document.getElementById('reference-count');
