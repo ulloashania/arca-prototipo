@@ -72,7 +72,8 @@
   // Si viene de una pieza de referencia, apuntarla en la idea y elegir el tipo que le toca
   const TIPO_POR_NOMBRE = [
     [/mascota/, 'mascota'], [/foto|marco/, 'fotos'],
-    [/jarr|maceta|florero|planta|organizador/, 'maceta'],
+    [/jarr|florero|alcanc/, 'jarron'],
+    [/maceta|planta|organizador/, 'maceta'],
     [/accesorio|joy|anillo|arete|incienso|vela|cenicero|bandeja|llaves|centro de mesa/, 'accesorios']
   ];
   function elegirPieza(nombre, tipo, ref) {

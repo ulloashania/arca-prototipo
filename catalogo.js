@@ -9,6 +9,7 @@
   if (!grid || !countLabel) return;
 
   const batchSize = 24;
+  const WHATSAPP = '5354638470'; // el mismo de encargar.js
   let activeCategory = 'all';
   let query = '';
   let visibleCount = batchSize;
@@ -46,9 +47,15 @@
       const source = item.source === 'studio' ? 'studio' : (item.source === 'original' ? 'original' : 'cutout');
       // A la calculadora le llega la pieza exacta: nombre, referencia, tipo y foto
       const href = `encargar.html?pieza=${encodeURIComponent(item.name)}${item.ref ? '&ref=' + encodeURIComponent(item.ref) : ''}&tipo=${encodeURIComponent(item.category)}&foto=${encodeURIComponent(item.image)}#encargo`;
+      // Las disponibles ya están hechas: van directas al WhatsApp de Rocío, con su foto
+      const disponible = item.category === 'disponible';
+      const mensaje = `Hola Arca, me interesa la pieza disponible «${item.name}»${item.ref ? ` (ref. ${item.ref})` : ''}. ¿Sigue disponible y cuánto cuesta?\nFoto: ${new URL(item.image, location.href).href}`;
+      const enlace = disponible
+        ? `<a href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensaje)}" target="_blank" rel="noopener">La quiero ↗︎</a>`
+        : `<a href="${href}" data-pieza="${escapeHtml(item.name)}">Encargar algo así ↗︎</a>`;
       return `<article class="reference-card${nueva}" data-source="${source}" data-category="${escapeHtml(item.category)}" data-id="${escapeHtml(item.id)}">
-        <div class="reference-image"><img loading="lazy" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)} de cerámica, pieza de referencia de Arca"></div>
-        <div class="reference-info"><small>${escapeHtml(item.categoryLabel)} · Por encargo${item.ref ? ' · Ref. ' + escapeHtml(item.ref) : ''}</small><h3>${escapeHtml(item.name)}</h3><a href="${href}" data-pieza="${escapeHtml(item.name)}">Encargar algo así ↗︎</a></div>
+        <div class="reference-image">${disponible ? '<span class="etiqueta-disponible">Disponible</span>' : ''}<img loading="lazy" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)} de cerámica, pieza ${disponible ? 'disponible' : 'de referencia'} de Arca"></div>
+        <div class="reference-info"><small>${disponible ? 'Lista para llevar' : escapeHtml(item.categoryLabel) + ' · Por encargo'}${item.ref ? ' · Ref. ' + escapeHtml(item.ref) : ''}</small><h3>${escapeHtml(item.name)}</h3>${enlace}</div>
       </article>`;
     }).join('');
     countLabel.textContent = matches.length ? `Mostrando ${shown.length} de ${matches.length} piezas` : 'No encontramos piezas con esa búsqueda';
