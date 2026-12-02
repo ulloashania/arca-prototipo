@@ -44,9 +44,11 @@
           <div class="product-info"><div><h3>${escapeHtml(item.name)}</h3><p>Lista para llevar${item.ref ? ' · Ref. ' + escapeHtml(item.ref) : ''}</p></div><span>La quiero ↗︎</span></div>
         </a></article>`;
     }).join('');
-    // Flechas (solo ordenador): pasan de tres en tres
+    // Flechas (solo ordenador): pasan de una en una
     document.querySelectorAll('[data-carrusel]').forEach(boton => boton.addEventListener('click', () => {
-      portada.scrollBy({ left: Number(boton.dataset.carrusel) * portada.clientWidth, behavior: 'smooth' });
+      const tarjeta = portada.querySelector('.product-card');
+      const paso = tarjeta ? tarjeta.offsetWidth + parseFloat(getComputedStyle(portada).columnGap || 0) : portada.clientWidth / 3;
+      portada.scrollBy({ left: Number(boton.dataset.carrusel) * paso, behavior: 'smooth' });
     }));
   }
 
