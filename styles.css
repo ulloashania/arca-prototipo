@@ -500,7 +500,10 @@
 .carrusel { display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .carrusel::-webkit-scrollbar { display: none; }
 .carrusel .product-card { flex: 0 0 calc((100% - 44px) / 3); scroll-snap-align: start; }
-.carrusel-flechas { display: flex; justify-content: center; gap: 10px; margin-top: 22px; }
-.carrusel-flechas button { width: 44px; height: 44px; border: 1px solid var(--clay-dark); border-radius: 50%; background: transparent; color: var(--clay-dark); font-size: 18px; cursor: pointer; transition: background .2s, color .2s; }
+/* Flechas a los lados, un poco encima de la primera y la última foto, a media altura de la foto */
+.carrusel-caja { position: relative; }
+.carrusel-flechas button { position: absolute; top: var(--medio, 175px); z-index: 3; width: 46px; height: 46px; transform: translateY(-50%); border: 0; border-radius: 50%; background: var(--paper); color: var(--clay-dark); font-size: 18px; box-shadow: 0 4px 14px rgba(53, 40, 26, .18); cursor: pointer; transition: background .2s, color .2s; }
+.carrusel-flechas button:first-child { left: -14px; }
+.carrusel-flechas button:last-child { right: -14px; }
 .carrusel-flechas button:hover { background: var(--clay-dark); color: #fff; }
 @media (max-width: 600px) { .carrusel-flechas { display: none; } .carrusel { gap: 14px; } .carrusel .product-card { flex-basis: 80%; scroll-snap-align: center; } }

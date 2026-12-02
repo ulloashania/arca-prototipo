@@ -44,6 +44,10 @@
           <div class="product-info"><div><h3>${escapeHtml(item.name)}</h3><p>Lista para llevar${item.ref ? ' · Ref. ' + escapeHtml(item.ref) : ''}</p></div><span>La quiero ↗︎</span></div>
         </a></article>`;
     }).join('');
+    // Las flechas van a media altura de la foto (que cambia según la pantalla)
+    const caja = portada.parentElement;
+    const centrar = () => { const foto = portada.querySelector('.product-photo'); if (foto) caja.style.setProperty('--medio', foto.offsetHeight / 2 + 'px'); };
+    centrar(); addEventListener('resize', centrar);
     // Flechas (solo ordenador): pasan de una en una
     document.querySelectorAll('[data-carrusel]').forEach(boton => boton.addEventListener('click', () => {
       const tarjeta = portada.querySelector('.product-card');
