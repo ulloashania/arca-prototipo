@@ -35,7 +35,7 @@
   // Portada: las piezas disponibles, grandes y con la foto de fondo bonito, en un carrusel
   const portada = document.getElementById('disponibles-portada');
   if (portada) {
-    portada.innerHTML = catalog.filter(item => item.category === 'disponible').map(item => {
+    const tarjetas = catalog.filter(item => item.category === 'disponible').map(item => {
       const foto = item.portada
         ? `<img src="${item.portada}.webp" srcset="${item.portada}-700.webp 700w, ${item.portada}.webp 1100w" sizes="(max-width: 860px) 80vw, 33vw" loading="lazy" decoding="async"`
         : `<img src="${escapeHtml(item.image)}" loading="lazy" decoding="async"`;
@@ -44,20 +44,34 @@
           <div class="product-info"><div><h3>${escapeHtml(item.name)}</h3><p>Lista para llevar${item.ref ? ' · Ref. ' + escapeHtml(item.ref) : ''}</p></div><span>La quiero ↗︎</span></div>
         </a></article>`;
     }).join('');
+    // Rueda sin fin: las piezas van tres veces seguidas (copia, original, copia) y siempre
+    // se mira la del medio. Al pasarse por un lado, salta sin que se note a la misma
+    // posición del bloque de en medio, así que las flechas (y el dedo) avanzan siempre.
+    const copia = tarjetas.replace(/<article class="product-card">/g, '<article class="product-card" aria-hidden="true">').replace(/<a href=/g, '<a tabindex="-1" href=');
+    portada.innerHTML = copia + tarjetas + copia;
+    const total = portada.children.length / 3;
+    const paso = () => { const t = portada.querySelector('.product-card'); return t ? t.offsetWidth + parseFloat(getComputedStyle(portada).columnGap || 0) : 0; };
+    const ajustar = () => {
+      const bloque = paso() * total;
+      if (!bloque) return;
+      if (portada.scrollLeft < bloque - 2) portada.scrollLeft += bloque;
+      else if (portada.scrollLeft >= bloque * 2 - 2) portada.scrollLeft -= bloque;
+    };
+    let espera;
+    portada.addEventListener('scroll', () => { clearTimeout(espera); espera = setTimeout(ajustar, 140); }, { passive: true });
     // Las flechas van a media altura de la foto (que cambia según la pantalla)
     const caja = portada.parentElement;
-    const centrar = () => { const foto = portada.querySelector('.product-photo'); if (foto) caja.style.setProperty('--medio', foto.offsetHeight / 2 + 'px'); };
-    centrar(); addEventListener('resize', centrar);
-    // Flechas (solo ordenador): pasan de una en una
+    const colocar = () => {
+      const foto = portada.querySelector('.product-photo');
+      if (foto) caja.style.setProperty('--medio', foto.offsetHeight / 2 + 'px');
+      const sitio = portada.scrollLeft % (paso() * total || 1);
+      portada.scrollLeft = paso() * total + sitio;
+    };
+    colocar(); addEventListener('resize', colocar);
+    // Flechas (solo ordenador): una pieza cada vez, siempre hacia delante (o hacia atrás)
     document.querySelectorAll('[data-carrusel]').forEach(boton => boton.addEventListener('click', () => {
-      const tarjeta = portada.querySelector('.product-card');
-      const paso = tarjeta ? tarjeta.offsetWidth + parseFloat(getComputedStyle(portada).columnGap || 0) : portada.clientWidth / 3;
-      const final = portada.scrollWidth - portada.clientWidth;
-      const sentido = Number(boton.dataset.carrusel);
-      // Circular: después de la última vuelve a la primera, y al revés
-      if (sentido > 0 && portada.scrollLeft >= final - 5) portada.scrollTo({ left: 0, behavior: 'smooth' });
-      else if (sentido < 0 && portada.scrollLeft <= 5) portada.scrollTo({ left: final, behavior: 'smooth' });
-      else portada.scrollBy({ left: sentido * paso, behavior: 'smooth' });
+      ajustar();
+      portada.scrollBy({ left: Number(boton.dataset.carrusel) * paso(), behavior: 'smooth' });
     }));
   }
 
