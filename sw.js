@@ -1,6 +1,6 @@
 // Service worker: guarda la web en el mÃ³vil para que la segunda vez abra al instante
 // y la calculadora funcione aunque se caiga internet. Al cambiar archivos, sube VERSION.
-const VERSION = 'arca-v23';
+const VERSION = 'arca-v24';
 const BASICO = [
   './', 'index.html', 'encargar.html', 'talleres.html', 'nosotros.html', 'piezas.html',
   'styles.css', 'site.js', 'precios.js', 'encargar.js', 'catalogo.js', 'catalogo-data.js',
