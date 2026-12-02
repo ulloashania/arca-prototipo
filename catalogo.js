@@ -48,7 +48,12 @@
     document.querySelectorAll('[data-carrusel]').forEach(boton => boton.addEventListener('click', () => {
       const tarjeta = portada.querySelector('.product-card');
       const paso = tarjeta ? tarjeta.offsetWidth + parseFloat(getComputedStyle(portada).columnGap || 0) : portada.clientWidth / 3;
-      portada.scrollBy({ left: Number(boton.dataset.carrusel) * paso, behavior: 'smooth' });
+      const final = portada.scrollWidth - portada.clientWidth;
+      const sentido = Number(boton.dataset.carrusel);
+      // Circular: después de la última vuelve a la primera, y al revés
+      if (sentido > 0 && portada.scrollLeft >= final - 5) portada.scrollTo({ left: 0, behavior: 'smooth' });
+      else if (sentido < 0 && portada.scrollLeft <= 5) portada.scrollTo({ left: final, behavior: 'smooth' });
+      else portada.scrollBy({ left: sentido * paso, behavior: 'smooth' });
     }));
   }
 
